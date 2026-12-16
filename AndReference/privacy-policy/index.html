@@ -50,90 +50,138 @@
 
 <section id="ja" lang="ja">
   <h1>AndReference プライバシーポリシー</h1>
-  <p class="meta">制定日：2026年10月27日</p>
+  <p class="meta">制定日：2026年10月27日　改定日：2026年12月16日</p>
   <p class="lang-switch"><a href="#ja">日本語</a><a href="#en">English</a></p>
 
   <p>本プライバシーポリシーは、Android アプリ「AndReference」（以下「本アプリ」）の開発者（以下「開発者」）が、本アプリにおける利用者の情報の取り扱いについて定めるものです。</p>
 
   <h2>1. 収集する情報</h2>
-  <p>開発者は、本アプリを通じて利用者の個人情報を収集しません。本アプリにはアカウント登録の機能はなく、広告・アクセス解析・クラッシュレポートなどの外部サービスも組み込んでいません。また、本アプリはインターネットの権限を持たず、インターネットへの通信を一切行いません。</p>
+  <p>開発者は、本アプリを通じて利用者の個人情報を収集しません。本アプリにはアカウント登録の機能はなく、広告・アクセス解析のサービスも組み込んでいません。</p>
+  <p>開発者が受け取るのは、利用者が同意した場合に、本アプリが異常終了した時のエラーログ（4章）のみです。エラーログには、氏名・メールアドレス・電話番号・住所・位置情報・連絡先・アカウント・広告 ID など、利用者個人を特定できる情報は含まれません。また、画像・プロジェクト名・カラーコードなど、利用者が本アプリで扱う内容も含まれません。</p>
 
   <h2>2. 端末内に保存する情報</h2>
-  <p>本アプリは、機能の提供のために次の情報を利用者の端末内（本アプリ専用の保存領域）にのみ保存します。これらの情報が開発者や第三者へ送信されることはありません。</p>
+  <p>本アプリは、機能の提供のために次の情報を利用者の端末内（本アプリ専用の保存領域）に保存します。これらの情報が開発者へ送信されることはありません。</p>
   <ul>
     <li>プロジェクトの内容（配置した画像の参照先、位置・大きさ・回転、画像編集の内容、カラーパレットなど）</li>
-    <li>利用者が選択した画像のコピー（元の画像に継続してアクセスできない場合のみ）、スマート切り抜きの結果</li>
-    <li>アプリの設定（表示方法、Bluetooth キーボードとして登録した接続先の端末名・アドレスなど）</li>
+    <li>利用者が選択した画像のコピー（元の画像に継続してアクセスできない場合のみ）、スマート切り抜き・仕上げの結果</li>
+    <li>本アプリのカメラで撮影した写真（追加する写真を選ぶまでの一時的な保存。選ばなかった写真は削除します）</li>
+    <li>アプリの設定（表示方法、エラーログの送信に同意したかどうかなど）</li>
   </ul>
-  <p>これらの情報は、本アプリでプロジェクトを削除するか、本アプリをアンインストールする（または端末の設定でアプリのデータを削除する）ことで削除されます。</p>
+  <p>これらの情報は、本アプリでプロジェクトを削除するか、本アプリをアンインストールする（または端末の設定でアプリのデータを削除する）ことで削除されます。本アプリはこれらの情報をバックアップの対象にしません。</p>
 
   <h2>3. 画像へのアクセス</h2>
-  <p>本アプリが読み込むのは、利用者が Android のファイル選択画面で選んだ画像、または他のアプリから共有された画像のみです。画像を保存する機能では、利用者が選んだフォルダにのみ書き込みます。スマート切り抜きなどの画像処理はすべて端末内で行い、画像を外部へ送信することはありません。</p>
+  <p>本アプリが読み込むのは、利用者が Android のファイル選択画面で選んだ画像、他のアプリから共有された画像、または本アプリのカメラで撮影した写真のみです。画像を保存する機能では、利用者が選んだフォルダにのみ書き込みます。スマート切り抜きなどの画像処理はすべて端末内で行い、画像を外部へ送信することはありません。</p>
 
-  <h2>4. アプリが使用する権限</h2>
+  <h2>4. エラーログの送信</h2>
+  <p>本アプリは、不具合の調査と修正のため、利用者が同意した場合にのみ、本アプリが異常終了した時（強制終了・応答なしを含む）のエラーログを、Google LLC が提供する Firebase Crashlytics を通じて開発者へ送信します。同意していない場合は、エラーログを収集・送信しません。異常終了していない時に、利用状況などを送信することはありません。</p>
+  <p>エラーログに含まれる情報は、次のとおりです。</p>
+  <table>
+    <tr><th>情報</th><th>内容</th></tr>
+    <tr><td>エラーの情報</td><td>エラーの種類と、本アプリのプログラムのどこでエラーが起きたか</td></tr>
+    <tr><td>直前の操作の記録</td><td>異常終了する前に行った操作の種類（例：画像の追加・移動・画面の切り替え）と日時、画像の枚数・大きさなどの数値。画像・プロジェクト名・カラーコード・入力した文字は含みません</td></tr>
+    <tr><td>アプリの状態</td><td>表示中の画面、メモリの使用量、表示方法などの設定の種類</td></tr>
+    <tr><td>端末の情報</td><td>端末の機種名、Android のバージョン、本アプリのバージョン、空きメモリ・空き容量、画面の向きなど</td></tr>
+    <tr><td>インストールの識別子</td><td>Firebase Crashlytics が本アプリのインストールごとに割り当てる識別子（同じ端末で起きたエラーをまとめるために使われ、利用者個人を特定するものではありません）</td></tr>
+  </table>
+  <p>エラーログは不具合の調査と修正のためにのみ使い、広告や利用者の分析には使いません。エラーログは Google のサーバーに保存され、Google のプライバシーポリシーおよび Firebase の利用規約に従って取り扱われます。Firebase Crashlytics は、エラーの情報と識別子を90日間保存した後に削除します。本アプリがインターネットへ通信するのは、このエラーログの送信と、そのために Firebase Crashlytics が行う通信（送信の設定の取得など）のみです。同意していない場合は、エラーログの収集・送信を行いません。</p>
+  <p><strong>同意と取り消し</strong>：送信の同意は、初回起動時の案内で確認します。同意した後でも、本アプリの「設定」→「権限」→「ログの送信」をオフにすると、以降の送信を止め、端末内に残っている未送信のエラーログを削除します。オフにした後でも、同じ場所からいつでも同意し直せます。</p>
+
+  <h2>5. 本アプリの購入</h2>
+  <p>本アプリは Google Play で販売しています。購入と支払い方法などの決済に関する情報は Google が取り扱い、本アプリおよび開発者が受け取ることはありません。</p>
+
+  <h2>6. アプリが使用する権限</h2>
   <table>
     <tr><th>権限</th><th>用途</th></tr>
     <tr><td>他のアプリの上に重ねて表示</td><td>描画アプリの上に資料を表示する小窓（Float View）を表示するため</td></tr>
     <tr><td>フォアグラウンドサービス</td><td>小窓（Float View）を表示し続けるため</td></tr>
-    <tr><td>付近のデバイス（Bluetooth）</td><td>利用者が登録した PC・タブレットに、本アプリを Bluetooth キーボードとして接続し、利用者がコピーした文字列（カラーコードなど）を入力するため。送信するのはコピーした文字列のみで、接続先の端末から情報を受け取って保存することはありません</td></tr>
+    <tr><td>カメラ</td><td>本アプリのカメラで写真を撮影し、資料として追加するため。撮影した写真は端末内でのみ扱い、外部へ送信することはありません</td></tr>
+    <tr><td>インターネット・ネットワークの状態の確認</td><td>利用者が同意した場合に、エラーログ（4章）を送信するため</td></tr>
   </table>
 
-  <h2>5. クリップボード</h2>
+  <h2>7. クリップボード</h2>
   <p>本アプリは、利用者の操作に応じてカラーコードなどをクリップボードへコピーします。クリップボードの内容を読み取ることはありません。</p>
 
-  <h2>6. 第三者への提供</h2>
-  <p>開発者は利用者の情報を収集しないため、第三者へ提供することはありません。</p>
+  <h2>8. 第三者への提供</h2>
+  <p>エラーログ（4章）は、Firebase Crashlytics を提供する Google LLC のサーバーに送信・保存されます。それ以外に、開発者が利用者の情報を第三者へ提供することはありません（法令に基づく場合を除きます）。</p>
 
-  <h2>7. 子どもの利用</h2>
+  <h2>9. 子どもの利用</h2>
   <p>本アプリは子どもを主な対象としていませんが、年齢にかかわらず利用者の個人情報を収集しません。</p>
 
-  <h2>8. 本ポリシーの変更</h2>
+  <h2>10. 本ポリシーの変更</h2>
   <p>本ポリシーの内容は、必要に応じて変更することがあります。変更した場合は、本ページに変更後の内容と日付を掲載します。</p>
+
+  <h2>11. お問い合わせ</h2>
+  <p>本ポリシーに関するお問い合わせは、次の連絡先までお願いします。</p>
+  <p>メール：<a href="mailto:developer.hasciicode@gmail.com">developer.hasciicode@gmail.com</a></p>
 </section>
 
 <hr>
 
 <section id="en" lang="en">
   <h1>AndReference Privacy Policy</h1>
-  <p class="meta">Effective date: October 27, 2026</p>
+  <p class="meta">Effective date: October 27, 2026　Last updated: December 16, 2026</p>
   <p class="lang-switch"><a href="#ja">日本語</a><a href="#en">English</a></p>
 
   <p>This Privacy Policy describes how the developer (the "Developer") of the Android app "AndReference" (the "App") handles user information in the App.</p>
 
   <h2>1. Information We Collect</h2>
-  <p>The Developer does not collect any personal information through the App. The App has no account registration and does not include any external services such as advertising, analytics, or crash reporting. In addition, the App does not have the Internet permission and never communicates over the Internet.</p>
+  <p>The Developer does not collect any personal information through the App. The App has no account registration and does not include any advertising or analytics services.</p>
+  <p>The only information the Developer receives is the error log sent when the App crashes, and only if you have agreed to send it (Section 4). Error logs do not contain any information that identifies you personally, such as your name, email address, phone number, address, location, contacts, accounts, or advertising ID. They also do not contain the content you work with in the App, such as images, project names, or color codes.</p>
 
   <h2>2. Information Stored on Your Device</h2>
-  <p>To provide its features, the App stores the following information only on your device (in storage private to the App). This information is never sent to the Developer or any third party.</p>
+  <p>To provide its features, the App stores the following information on your device (in storage private to the App). This information is never sent to the Developer.</p>
   <ul>
     <li>Project contents (references to placed images; their position, size, and rotation; image edits; color palettes, etc.)</li>
-    <li>Copies of images you selected (only when the App cannot keep access to the original), and Smart Cutout results</li>
-    <li>App settings (display mode, the names and addresses of devices you registered for the Bluetooth keyboard feature, etc.)</li>
+    <li>Copies of images you selected (only when the App cannot keep access to the original), and Smart Cutout and Finish results</li>
+    <li>Photos taken with the App's camera (stored temporarily until you choose which photos to add; photos you do not choose are deleted)</li>
+    <li>App settings (display mode, whether you agreed to send error logs, etc.)</li>
   </ul>
-  <p>This information is deleted when you delete a project in the App, or when you uninstall the App (or clear the App's data in your device settings).</p>
+  <p>This information is deleted when you delete a project in the App, or when you uninstall the App (or clear the App's data in your device settings). The App does not include this information in backups.</p>
 
   <h2>3. Access to Images</h2>
-  <p>The App only loads images that you choose in the Android file picker or share from other apps. When saving images, the App writes only to the folder you choose. All image processing, including Smart Cutout, is performed on your device, and images are never sent externally.</p>
+  <p>The App only loads images that you choose in the Android file picker, images shared from other apps, or photos taken with the App's camera. When saving images, the App writes only to the folder you choose. All image processing, including Smart Cutout, is performed on your device, and images are never sent externally.</p>
 
-  <h2>4. Permissions Used by the App</h2>
+  <h2>4. Sending Error Logs</h2>
+  <p>To investigate and fix problems, the App sends an error log to the Developer through Firebase Crashlytics, provided by Google LLC, when the App crashes (including force closes and "app not responding"), and only if you have agreed to send it. If you have not agreed, no error logs are collected or sent. The App never sends usage information when it has not crashed.</p>
+  <p>An error log contains the following information.</p>
+  <table>
+    <tr><th>Information</th><th>Details</th></tr>
+    <tr><td>Error information</td><td>The type of error and where in the App's program it occurred</td></tr>
+    <tr><td>Record of recent operations</td><td>The types of operations performed before the crash (e.g., adding or moving images, switching screens) and their times, and numbers such as the count and size of images. It does not contain images, project names, color codes, or text you entered</td></tr>
+    <tr><td>App state</td><td>The screen being displayed, memory usage, and the types of settings such as the display mode</td></tr>
+    <tr><td>Device information</td><td>Device model, Android version, App version, free memory and storage, screen orientation, etc.</td></tr>
+    <tr><td>Installation identifier</td><td>An identifier that Firebase Crashlytics assigns to each installation of the App (used to group errors from the same device; it does not identify you personally)</td></tr>
+  </table>
+  <p>Error logs are used only to investigate and fix problems, and are never used for advertising or to analyze users. Error logs are stored on Google's servers and handled in accordance with Google's Privacy Policy and the Firebase Terms of Service. Firebase Crashlytics keeps the error information and identifiers for 90 days and then deletes them. The App communicates over the Internet only to send these error logs and for the communication Firebase Crashlytics performs for that purpose (such as retrieving its settings). If you have not agreed, no error logs are collected or sent.</p>
+  <p><strong>Consent and withdrawal</strong>: The App asks for your consent in the guide shown at first launch. Even after you agree, you can turn off "Settings" → "Permissions" → "Send Error Logs" in the App to stop sending and delete any unsent error logs remaining on your device. You can agree again at any time from the same place.</p>
+
+  <h2>5. Purchasing the App</h2>
+  <p>The App is sold on Google Play. Purchases and payment information, such as your payment method, are handled by Google and are never received by the App or the Developer.</p>
+
+  <h2>6. Permissions Used by the App</h2>
   <table>
     <tr><th>Permission</th><th>Purpose</th></tr>
     <tr><td>Display over other apps</td><td>To show the floating window (Float View) that displays references on top of your drawing app</td></tr>
     <tr><td>Foreground service</td><td>To keep the floating window (Float View) displayed</td></tr>
-    <tr><td>Nearby devices (Bluetooth)</td><td>To connect the App as a Bluetooth keyboard to a PC or tablet you registered, and type text you copied (such as color codes). Only the copied text is sent; the App does not receive or store information from the connected device</td></tr>
+    <tr><td>Camera</td><td>To take photos with the App's camera and add them as references. Photos are handled only on your device and are never sent externally</td></tr>
+    <tr><td>Internet and network state</td><td>To send error logs (Section 4) if you have agreed</td></tr>
   </table>
 
-  <h2>5. Clipboard</h2>
+  <h2>7. Clipboard</h2>
   <p>The App copies color codes and similar text to the clipboard when you request it. The App does not read the clipboard.</p>
 
-  <h2>6. Sharing with Third Parties</h2>
-  <p>Since the Developer does not collect user information, it is not shared with any third party.</p>
+  <h2>8. Sharing with Third Parties</h2>
+  <p>Error logs (Section 4) are sent to and stored on the servers of Google LLC, which provides Firebase Crashlytics. Other than this, the Developer does not share user information with any third party (except as required by law).</p>
 
-  <h2>7. Children</h2>
+  <h2>9. Children</h2>
   <p>The App is not primarily directed at children, and it does not collect personal information from users of any age.</p>
 
-  <h2>8. Changes to This Policy</h2>
+  <h2>10. Changes to This Policy</h2>
   <p>This policy may be updated as needed. Any changes will be posted on this page with the updated date.</p>
+
+  <h2>11. Contact</h2>
+  <p>If you have any questions about this policy, please contact:</p>
+  <p>Email: <a href="mailto:developer.hasciicode@gmail.com">developer.hasciicode@gmail.com</a></p>
 </section>
 
 </main>
