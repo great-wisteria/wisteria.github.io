@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AndReference — ドキュメント・案内ページ一覧</title>
+<style>
+  :root {
+    --bg: #ffffff;
+    --surface: #f6f8fa;
+    --card-bg: #ffffff;
+    --text: #1f2328;
+    --muted: #59636e;
+    --border: #d1d9e0;
+    --accent: #2563eb;
+    --accent-soft: #eff6ff;
+    --shadow: 0 1px 3px rgba(31, 35, 40, 0.06);
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #16161a;
+      --surface: #1e1f25;
+      --card-bg: #202127;
+      --text: #f3f4f6;
+      --muted: #9ca3af;
+      --border: #32323c;
+      --accent: #60a5fa;
+      --accent-soft: rgba(96, 165, 250, 0.14);
+      --shadow: 0 2px 6px rgba(0, 0, 0, 0.3);
+    }
+  }
+  * {
+    box-sizing: border-box;
+  }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Hiragino Sans", "Noto Sans JP", sans-serif;
+    line-height: 1.75;
+  }
+  main {
+    max-width: 760px;
+    margin: 0 auto;
+    padding: 40px 20px 80px;
+  }
+  header {
+    margin-bottom: 24px;
+  }
+  h1 {
+    font-size: 1.85rem;
+    margin: 0 0 6px;
+  }
+  .lead {
+    color: var(--muted);
+    font-size: 0.98rem;
+    margin: 0;
+  }
+  .hero {
+    margin: 20px 0 32px;
+    border-radius: 12px;
+    overflow: hidden;
+    border: 1px solid var(--border);
+    box-shadow: var(--shadow);
+  }
+  .hero img {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+  .section-label {
+    font-size: 0.85rem;
+    font-weight: 700;
+    color: var(--muted);
+    letter-spacing: 0.05em;
+    margin: 0 0 12px;
+  }
+  .link-grid {
+    display: grid;
+    gap: 14px;
+  }
+  .link-card {
+    display: block;
+    background: var(--card-bg);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 18px 22px;
+    text-decoration: none;
+    color: var(--text);
+    box-shadow: var(--shadow);
+    transition: border-color 0.15s, background 0.15s, transform 0.1s;
+  }
+  .link-card:hover {
+    border-color: var(--accent);
+    background: var(--surface);
+  }
+  .link-card-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 4px;
+  }
+  .link-card-title {
+    font-size: 1.12rem;
+    font-weight: 700;
+    color: var(--accent);
+  }
+  .link-card-arrow {
+    font-size: 1.1rem;
+    color: var(--accent);
+    flex-shrink: 0;
+  }
+  .link-card-desc {
+    margin: 0;
+    font-size: 0.92rem;
+    color: var(--muted);
+  }
+  footer {
+    margin-top: 56px;
+    padding-top: 20px;
+    border-top: 1px solid var(--border);
+    font-size: 0.9rem;
+    color: var(--muted);
+  }
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <h1>AndReference</h1>
+    <p class="lead">描画・造形アプリの上に資料を重ねて見られる、Android 向け無限キャンバス・リファレンスボード</p>
+  </header>
+
+  <div class="hero">
+    <img src="./images/hero_feature_1024x500.png" alt="AndReference イメージ画像">
+  </div>
+
+  <p class="section-label">PAGES</p>
+  <div class="link-grid">
+    <a class="link-card" href="./overview.html">
+      <div class="link-card-header">
+        <span class="link-card-title">機能紹介（AndReference でできること）</span>
+        <span class="link-card-arrow">&rarr;</span>
+      </div>
+      <p class="link-card-desc">オーバーレイ小窓・透過ゴースト表示・ワンタップ自動整列（パッキング）・スマート切り抜き・高精細スポイトなどの主な機能を画像付きで紹介しています。</p>
+    </a>
+
+    <a class="link-card" href="./close-test.html">
+      <div class="link-card-header">
+        <span class="link-card-title">先行配布・無料インストール手順</span>
+        <span class="link-card-arrow">&rarr;</span>
+      </div>
+      <p class="link-card-desc">正式公開前の先行利用に向けた Google グループ参加手順（匿名・ニックネームで参加する設定方法）と、プロモーションコードを使った無料インストール手順を案内しています（報告などの作業は不要です）。</p>
+    </a>
+
+    <a class="link-card" href="./privacy-policy.html">
+      <div class="link-card-header">
+        <span class="link-card-title">プライバシーポリシー / Privacy Policy</span>
+        <span class="link-card-arrow">&rarr;</span>
+      </div>
+      <p class="link-card-desc">アプリにおける利用者情報の取り扱い、端末内保存データ、異常終了時のエラーログ送信、使用する権限について定めています（日本語 / English）。</p>
+    </a>
+  </div>
+
+  <footer>
+    <p>&copy; 2026 Hasciicode — AndReference</p>
+  </footer>
+</main>
+</body>
+</html>
