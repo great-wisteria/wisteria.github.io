@@ -1,0 +1,526 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AndReference クローズドテスト参加手順</title>
+<style>
+  :root {
+    --bg: #ffffff;
+    --surface: #f6f8fa;
+    --card-bg: #ffffff;
+    --text: #1f2328;
+    --muted: #59636e;
+    --border: #d1d9e0;
+    --accent: #2563eb;
+    --accent-soft: #eff6ff;
+    --warn-bg: #fff8eb;
+    --warn-border: #f59e0b;
+    --warn-title: #b45309;
+    --danger-bg: #fef2f2;
+    --danger-border: #ef4444;
+    --danger-title: #b91c1c;
+    --shadow: 0 1px 3px rgba(31, 35, 40, 0.06);
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #16161a;
+      --surface: #1e1f25;
+      --card-bg: #202127;
+      --text: #f3f4f6;
+      --muted: #9ca3af;
+      --border: #32323c;
+      --accent: #60a5fa;
+      --accent-soft: rgba(96, 165, 250, 0.14);
+      --warn-bg: rgba(245, 158, 11, 0.12);
+      --warn-border: #d97706;
+      --warn-title: #fbbf24;
+      --danger-bg: rgba(239, 68, 68, 0.12);
+      --danger-border: #dc2626;
+      --danger-title: #f87171;
+      --shadow: 0 2px 6px rgba(0, 0, 0, 0.3);
+    }
+  }
+  * {
+    box-sizing: border-box;
+  }
+  html {
+    scroll-behavior: smooth;
+  }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Hiragino Sans", "Noto Sans JP", sans-serif;
+    line-height: 1.75;
+  }
+  a {
+    color: var(--accent);
+    text-decoration: none;
+  }
+  a:hover {
+    text-decoration: underline;
+  }
+  .layout {
+    max-width: 1120px;
+    margin: 0 auto;
+    padding: 32px 20px 80px;
+    display: grid;
+    grid-template-columns: 260px minmax(0, 1fr);
+    gap: 40px;
+    align-items: start;
+  }
+  .sidebar {
+    position: sticky;
+    top: 24px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 18px 16px;
+  }
+  .sidebar-title {
+    font-size: 0.85rem;
+    font-weight: 700;
+    color: var(--muted);
+    letter-spacing: 0.04em;
+    margin: 0 0 10px;
+    padding: 0 8px;
+  }
+  .toc-list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+  .toc-list li {
+    margin: 2px 0;
+  }
+  .toc-list a {
+    display: block;
+    padding: 6px 10px;
+    border-radius: 8px;
+    color: var(--text);
+    font-size: 0.92rem;
+    line-height: 1.45;
+    text-decoration: none;
+    transition: background 0.15s, color 0.15s;
+  }
+  .toc-list a:hover {
+    background: var(--accent-soft);
+    color: var(--accent);
+  }
+  .toc-list a.active {
+    background: var(--accent-soft);
+    color: var(--accent);
+    font-weight: 600;
+  }
+  .toc-sub {
+    list-style: none;
+    margin: 2px 0 6px 12px;
+    padding: 0 0 0 8px;
+    border-left: 1px solid var(--border);
+  }
+  .toc-sub a {
+    font-size: 0.86rem;
+    color: var(--muted);
+    padding: 4px 8px;
+  }
+  .sidebar-divider {
+    border: none;
+    border-top: 1px solid var(--border);
+    margin: 12px 6px;
+  }
+  main {
+    min-width: 0;
+  }
+  header.page-header {
+    margin-bottom: 28px;
+    padding-bottom: 16px;
+    border-bottom: 1px solid var(--border);
+  }
+  h1 {
+    font-size: 1.75rem;
+    line-height: 1.35;
+    margin: 0 0 8px;
+  }
+  .meta {
+    color: var(--muted);
+    font-size: 0.92rem;
+    margin: 0;
+  }
+  h2 {
+    font-size: 1.3rem;
+    margin: 44px 0 14px;
+    padding-bottom: 6px;
+    border-bottom: 1px solid var(--border);
+    scroll-margin-top: 24px;
+  }
+  h3 {
+    font-size: 1.08rem;
+    margin: 28px 0 10px;
+    scroll-margin-top: 24px;
+  }
+  p {
+    margin: 10px 0;
+  }
+  ul, ol {
+    padding-left: 22px;
+    margin: 10px 0 16px;
+  }
+  li {
+    margin: 6px 0;
+  }
+  .callout {
+    border-radius: 10px;
+    padding: 16px 18px;
+    margin: 18px 0;
+    border: 1px solid var(--border);
+    background: var(--surface);
+  }
+  .callout-warn {
+    background: var(--warn-bg);
+    border-color: var(--warn-border);
+  }
+  .callout-danger {
+    background: var(--danger-bg);
+    border-color: var(--danger-border);
+  }
+  .callout-title {
+    font-weight: 700;
+    margin: 0 0 8px;
+    display: block;
+  }
+  .callout-warn .callout-title {
+    color: var(--warn-title);
+  }
+  .callout-danger .callout-title {
+    color: var(--danger-title);
+  }
+  .intro-box {
+    background: var(--accent-soft);
+    border: 1px solid var(--accent);
+    border-radius: 12px;
+    padding: 20px 22px;
+    margin: 0 0 32px;
+    scroll-margin-top: 24px;
+  }
+  .intro-box-heading {
+    font-size: 1.18rem;
+    font-weight: 700;
+    color: var(--accent);
+    margin: 0 0 12px;
+    padding-bottom: 8px;
+    border-bottom: 1px solid rgba(37, 99, 235, 0.22);
+  }
+  .intro-item + .intro-item {
+    margin-top: 12px;
+    padding-top: 12px;
+    border-top: 1px dashed rgba(37, 99, 235, 0.22);
+  }
+  .intro-item-title {
+    display: block;
+    font-size: 0.98rem;
+    font-weight: 700;
+    margin: 0 0 4px;
+  }
+  .intro-box p {
+    margin: 0;
+    font-size: 0.95rem;
+  }
+  .intro-steps {
+    margin: 8px 0 0;
+    padding-left: 22px;
+    font-size: 0.95rem;
+  }
+  .intro-steps li {
+    margin: 4px 0;
+    font-weight: 600;
+  }
+  .flow-steps {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 12px;
+    margin: 16px 0 24px;
+  }
+  .flow-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 14px 16px;
+  }
+  .flow-num {
+    display: inline-block;
+    font-size: 0.78rem;
+    font-weight: 700;
+    color: var(--accent);
+    background: var(--accent-soft);
+    padding: 2px 8px;
+    border-radius: 999px;
+    margin-bottom: 6px;
+  }
+  .flow-card strong {
+    display: block;
+    font-size: 0.96rem;
+    margin-bottom: 4px;
+  }
+  .flow-card span {
+    font-size: 0.86rem;
+    color: var(--muted);
+  }
+  .btn-link {
+    display: inline-block;
+    background: var(--accent);
+    color: #ffffff !important;
+    font-weight: 600;
+    padding: 10px 18px;
+    border-radius: 8px;
+    margin: 6px 8px 10px 0;
+    text-decoration: none !important;
+    box-shadow: var(--shadow);
+  }
+  .btn-link:hover {
+    opacity: 0.92;
+  }
+  .step-figure {
+    margin: 16px 0 26px;
+    background: var(--card-bg);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 12px;
+    box-shadow: var(--shadow);
+  }
+  .step-figure img {
+    display: block;
+    max-width: 100%;
+    height: auto;
+    margin: 0 auto;
+    border-radius: 6px;
+  }
+  .step-figure.narrow img {
+    max-width: 440px;
+  }
+  .step-figure figcaption {
+    margin-top: 10px;
+    font-size: 0.88rem;
+    color: var(--muted);
+    text-align: center;
+  }
+  code {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    padding: 2px 6px;
+    font-size: 0.88em;
+    word-break: break-all;
+  }
+  footer.page-footer {
+    margin-top: 56px;
+    padding-top: 20px;
+    border-top: 1px solid var(--border);
+    font-size: 0.9rem;
+    color: var(--muted);
+  }
+  @media (max-width: 860px) {
+    .layout {
+      grid-template-columns: 1fr;
+      gap: 20px;
+      padding: 20px 16px 60px;
+    }
+    .sidebar {
+      position: static;
+    }
+    .flow-steps {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>
+</head>
+<body>
+
+<div class="layout">
+  <aside class="sidebar" aria-label="目次">
+    <p class="sidebar-title">INDEX</p>
+    <ul class="toc-list">
+      <li><a href="#about-test">クローズドテストについて</a></li>
+      <li><a href="#notices">1. 参加前の注意事項</a></li>
+      <li><a href="#overview">2. 参加までの全体の流れ</a></li>
+      <li>
+        <a href="#step1-group">3. Google グループへの参加</a>
+        <ul class="toc-sub">
+          <li><a href="#anonymous-setting">匿名で参加する設定</a></li>
+        </ul>
+      </li>
+      <li><a href="#step2-code">4. コードの受け取りとテスト参加</a></li>
+      <li><a href="#step3-install">5. 無料インストールの手順</a></li>
+      <li><a href="#faq">6. よくある質問・お問い合わせ</a></li>
+    </ul>
+    <hr class="sidebar-divider">
+    <ul class="toc-list">
+      <li><a href="./index.html">&larr; トップ（リンク一覧）</a></li>
+      <li><a href="./overview.html">AndReference 機能紹介 &rarr;</a></li>
+      <li><a href="./privacy-policy.html">プライバシーポリシー &rarr;</a></li>
+    </ul>
+  </aside>
+
+  <main>
+    <header class="page-header">
+      <h1>AndReference クローズドテスト参加手順</h1>
+      <p class="meta">Android 向けリファレンスボードアプリ「AndReference」クローズドテスト案内ページ</p>
+    </header>
+
+    <section id="about-test" class="intro-box" aria-label="クローズドテストについて">
+      <div class="intro-box-heading">クローズドテストについて</div>
+      <div class="intro-item">
+        <span class="intro-item-title">参加はとても簡単です</span>
+        <p>以下の2ステップだけで、いつものアプリと同じように Google Play ストアから無料でインストールしてお試しいただけます。</p>
+        <ol class="intro-steps">
+          <li>テスト用 Google グループに参加する</li>
+          <li>メールで届くプロモーションコードを Google Play に入力する</li>
+        </ol>
+      </div>
+      <div class="intro-item">
+        <span class="intro-item-title">承認およびプロモーションコードの送付について（手動対応）</span>
+        <p>Google グループへの参加承認とプロモーションコード（アクティベーションコード）のメール送信は、<strong>開発者が手動で行っております</strong>。そのため、参加リクエスト送信から承認・コード到着まで数日ほどお時間をいただく場合があります。あらかじめご了承ください。</p>
+      </div>
+    </section>
+
+    <section id="notices">
+      <h2>1. 参加前の注意事項（必ずお読みください）</h2>
+      <p>クローズドテストへのご協力ありがとうございます。Google Play のクローズドテストの仕組み上、参加にあたって以下の点をご確認・ご了承のうえお手続きください。</p>
+
+      <div class="callout callout-warn">
+        <span class="callout-title">メールアドレスと表示名（本名）の取り扱いについて</span>
+        <ul>
+          <li><strong>Google アカウント（メールアドレス）が必要です</strong>：Google Play ストアでアプリをダウンロードする際に使用する Google アカウントでテスト用 Google グループへ参加していただく必要があります。仕組み上、参加リクエスト元のメールアドレスは開発者（グループ管理者）に表示されます。</li>
+          <li><strong>他の参加者には非表示です</strong>：グループのメンバー一覧は管理者のみ閲覧可能な設定にしてあるため、<strong>他のテスター（他ユーザー）にあなたのメールアドレスや表示名が見えることはありません</strong>。</li>
+          <li><strong>【重要】設定を変更しないと開発者に本名が表示されます</strong>：Google グループ参加時の初期設定（「Google アカウントのプロフィールとリンクさせる」が ON）のままリクエストを送ると、Google アカウントに登録されているお名前（本名で登録されている場合は本名）が開発者側に表示されます。<strong>匿名（ニックネーム）で参加したい場合は、必ず <a href="#anonymous-setting">手順3の匿名設定</a> を行ってから参加リクエストを送信してください。</strong></li>
+          <li><strong>メールの送信目的について</strong>：開発者からご登録のメールアドレス宛にお送りするのは、<strong>アプリを無料でダウンロードするための「アクティベーションコード（プロモーションコード）」のご連絡のみ</strong>です。宣伝や私的な内容でメールをお送りすることは一切ありません。</li>
+        </ul>
+      </div>
+    </section>
+
+    <section id="overview">
+      <h2>2. 参加までの全体の流れ</h2>
+      <div class="flow-steps">
+        <div class="flow-card">
+          <span class="flow-num">STEP 1</span>
+          <strong>Google グループへ参加申請</strong>
+          <span>匿名にする場合はプロフィールのリンクを外して表示名を変更します。</span>
+        </div>
+        <div class="flow-card">
+          <span class="flow-num">STEP 2</span>
+          <strong>コードのメール受信</strong>
+          <span>手動で承認・送付するため、コード到着までお時間をいただく場合があります。</span>
+        </div>
+        <div class="flow-card">
+          <span class="flow-num">STEP 3</span>
+          <strong>コードを使って無料入手</strong>
+          <span>Google Play でコードを入力し、0円（無料）でインストールします。</span>
+        </div>
+      </div>
+    </section>
+
+    <section id="step1-group">
+      <h2>3. Google グループへの参加リクエスト</h2>
+      <p>Android 端末の <strong>Google Play ストアアプリでログインしているのと同じ Google アカウント</strong> で、以下のテスト用 Google グループを開いてください。</p>
+      <p>
+        <a class="btn-link" href="https://groups.google.com/g/and-reference-test-gr" target="_blank" rel="noopener noreferrer">Google グループ（And-Reference-Test-Gr）を開く</a>
+      </p>
+      <p>ページが開いたら、画面上部の <strong>「グループへの参加をリクエスト」</strong> をクリック（タップ）します。</p>
+
+      <figure class="step-figure">
+        <img src="./images/step01_group_request_1267x499.png" alt="Google グループ画面の「グループへの参加をリクエスト」ボタン" loading="lazy">
+        <figcaption>「グループへの参加をリクエスト」を選択します</figcaption>
+      </figure>
+
+      <h3 id="anonymous-setting">匿名（ニックネーム）で参加する場合の設定</h3>
+      <p>参加リクエストのダイアログが開いたら、開発者に Google アカウントの本名が表示されないよう、以下の手順で表示名を変更してください。</p>
+      <ol>
+        <li><strong>「Google アカウントのプロフィールとリンクさせる」のチェックを外します</strong>（チェックが入ったままだと表示名を変更できません）。</li>
+        <li>上の <strong>「表示名」</strong> 欄に、任意のニックネーム（ハンドルネーム）を入力します。</li>
+        <li>右下の <strong>「参加をリクエスト」</strong> を押して送信します（参加理由は空欄のままで構いません）。</li>
+      </ol>
+
+      <figure class="step-figure narrow">
+        <img src="./images/step02_anonymous_setting_417x559.png" alt="Google アカウントのプロフィールとリンクさせるのチェックを外して表示名を入力する画面" loading="lazy">
+        <figcaption>チェックを外してから「表示名」を任意のニックネームに変更し、「参加をリクエスト」を押します</figcaption>
+      </figure>
+    </section>
+
+    <section id="step2-code">
+      <h2>4. アクティベーションコードの受け取りとテスト参加</h2>
+      <p>開発者が参加リクエストを承認すると、ご登録のメールアドレス宛に <strong>無料ダウンロード用のアクティベーションコード（プロモーションコード）</strong> をお送りします（※承認とコード送信はすべて手動で行っているため、メールが届くまでお時間をいただく場合があります）。</p>
+      <p>承認完了後、以下のテスター参加ページを開き、確認画面が表示された場合は <strong>「テスターになる」</strong> を押してテストプログラムに参加してください。</p>
+      <p>
+        <a class="btn-link" href="https://play.google.com/apps/testing/com.wisteria.andreference" target="_blank" rel="noopener noreferrer">テスター参加ページ（Google Play）を開く</a>
+      </p>
+    </section>
+
+    <section id="step3-install">
+      <h2>5. 無料インストールの手順</h2>
+
+      <div class="callout callout-danger">
+        <span class="callout-title">誤課金にご注意ください（コード利用で無料になります）</span>
+        <p style="margin:0;">AndReference は有料アプリ（¥800）として登録されているため、クローズドテスト中であってもストア画面には <strong>「¥800」</strong> と表示されます。ストアページの購入ボタンからそのまま決済せず、以下の手順で <strong>先にアクティベーションコード（プロモーションコード）を入力して 0 円（無料）でインストール</strong>してください。</p>
+      </div>
+
+      <ol>
+        <li>Android 端末で <strong>Google Play ストア</strong> アプリを開き、画面右上の <strong>プロフィールアイコン</strong> をタップします。</li>
+        <li>メニューの中から <strong>「お支払いと定期購入」</strong> をタップします。</li>
+      </ol>
+      <figure class="step-figure narrow">
+        <img src="./images/app_step01_payments_menu_522x936.png" alt="Google Play アプリのプロフィールメニューから「お支払いと定期購入」を選択" loading="lazy">
+        <figcaption>右上プロフィールアイコン →「お支払いと定期購入」をタップします</figcaption>
+      </figure>
+
+      <ol start="3">
+        <li><strong>「コードを利用」</strong> をタップし、メールで届いたアクティベーションコードを入力して <strong>「コードを利用」</strong> ボタンを押します。</li>
+        <li>特典（AndReference）の確認画面が表示されるので、案内に従ってそのまま無料でインストールします。</li>
+      </ol>
+      <figure class="step-figure">
+        <img src="./images/app_step02_redeem_dialog_740x570.png" alt="「コードを利用」画面でアクティベーションコードを入力" loading="lazy">
+        <figcaption>「コードを利用」を選び、届いたコードを入力して引き換えます</figcaption>
+      </figure>
+    </section>
+
+    <section id="faq">
+      <h2>6. よくある質問・お問い合わせ</h2>
+      <ul>
+        <li><strong>テスト参加ページを開いても「アイテムが見つかりません」「アプリを利用できません」と表示される</strong><br>
+          Google グループへの参加リクエストがまだ承認されていないか、Google Play アプリ／ブラウザで <strong>グループに参加したアカウントとは別の Google アカウント</strong> にログインしている可能性があります。承認メール到着後に、アカウントを切り替えて再度お試しください。</li>
+        <li><strong>誤ってコードを入力せずに購入（¥800 決済）してしまった場合</strong><br>
+          購入直後であれば Google Play の注文履歴からご自身で払い戻しリクエストが可能です。また、注文番号（<code>GPA.</code> から始まる番号）を添えてアクティベーションコード送付メールへご返信（または下記プライバシーポリシー記載の連絡先へご連絡）いただければ、開発者側から全額払い戻し手続きを行います。</li>
+      </ul>
+      <ul>
+        <li>関連ページ：<a href="./index.html">トップ（一覧）</a> / <a href="./overview.html">AndReference 機能紹介</a> / <a href="./privacy-policy.html">AndReference プライバシーポリシー（お問い合わせ先）</a></li>
+      </ul>
+    </section>
+
+    <footer class="page-footer">
+      <p>&copy; 2026 Hasciicode — AndReference Closed Testing Guide</p>
+    </footer>
+  </main>
+</div>
+
+<script>
+  (function () {
+    var links = Array.prototype.slice.call(document.querySelectorAll('.toc-list a[href^="#"]'));
+    if (!('IntersectionObserver' in window) || links.length === 0) return;
+    var map = {};
+    links.forEach(function (a) {
+      var id = a.getAttribute('href').slice(1);
+      var el = document.getElementById(id);
+      if (el) map[id] = { link: a, el: el };
+    });
+    var observer = new IntersectionObserver(function (entries) {
+      entries.forEach(function (entry) {
+        if (entry.isIntersecting && map[entry.target.id]) {
+          links.forEach(function (l) { l.classList.remove('active'); });
+          map[entry.target.id].link.classList.add('active');
+        }
+      });
+    }, { rootMargin: '-15% 0px -75% 0px', threshold: 0 });
+    Object.keys(map).forEach(function (id) { observer.observe(map[id].el); });
+  })();
+</script>
+</body>
+</html>

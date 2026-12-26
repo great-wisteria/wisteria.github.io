@@ -1,0 +1,428 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AndReference — Android 向け無限キャンバス・リファレンスボード</title>
+<style>
+  :root {
+    --bg: #ffffff;
+    --surface: #f6f8fa;
+    --card-bg: #ffffff;
+    --text: #1f2328;
+    --muted: #59636e;
+    --border: #d1d9e0;
+    --accent: #2563eb;
+    --accent-soft: #eff6ff;
+    --shadow: 0 1px 3px rgba(31, 35, 40, 0.06);
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #16161a;
+      --surface: #1e1f25;
+      --card-bg: #202127;
+      --text: #f3f4f6;
+      --muted: #9ca3af;
+      --border: #32323c;
+      --accent: #60a5fa;
+      --accent-soft: rgba(96, 165, 250, 0.14);
+      --shadow: 0 2px 6px rgba(0, 0, 0, 0.3);
+    }
+  }
+  * {
+    box-sizing: border-box;
+  }
+  html {
+    scroll-behavior: smooth;
+  }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Hiragino Sans", "Noto Sans JP", sans-serif;
+    line-height: 1.75;
+  }
+  a {
+    color: var(--accent);
+    text-decoration: none;
+  }
+  a:hover {
+    text-decoration: underline;
+  }
+  .layout {
+    max-width: 1120px;
+    margin: 0 auto;
+    padding: 32px 20px 80px;
+    display: grid;
+    grid-template-columns: 260px minmax(0, 1fr);
+    gap: 40px;
+    align-items: start;
+  }
+  .sidebar {
+    position: sticky;
+    top: 24px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 18px 16px;
+  }
+  .sidebar-title {
+    font-size: 0.85rem;
+    font-weight: 700;
+    color: var(--muted);
+    letter-spacing: 0.04em;
+    margin: 0 0 10px;
+    padding: 0 8px;
+  }
+  .toc-list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+  .toc-list li {
+    margin: 2px 0;
+  }
+  .toc-list a {
+    display: block;
+    padding: 6px 10px;
+    border-radius: 8px;
+    color: var(--text);
+    font-size: 0.92rem;
+    line-height: 1.45;
+    text-decoration: none;
+    transition: background 0.15s, color 0.15s;
+  }
+  .toc-list a:hover {
+    background: var(--accent-soft);
+    color: var(--accent);
+  }
+  .toc-list a.active {
+    background: var(--accent-soft);
+    color: var(--accent);
+    font-weight: 600;
+  }
+  .sidebar-divider {
+    border: none;
+    border-top: 1px solid var(--border);
+    margin: 12px 6px;
+  }
+  main {
+    min-width: 0;
+  }
+  header.page-header {
+    margin-bottom: 24px;
+    padding-bottom: 16px;
+    border-bottom: 1px solid var(--border);
+  }
+  h1 {
+    font-size: 1.8rem;
+    line-height: 1.35;
+    margin: 0 0 8px;
+  }
+  .meta {
+    color: var(--muted);
+    font-size: 0.95rem;
+    margin: 0;
+  }
+  h2 {
+    font-size: 1.3rem;
+    margin: 44px 0 14px;
+    padding-bottom: 6px;
+    border-bottom: 1px solid var(--border);
+    scroll-margin-top: 24px;
+  }
+  h3 {
+    font-size: 1.08rem;
+    margin: 26px 0 8px;
+    scroll-margin-top: 24px;
+  }
+  p {
+    margin: 10px 0;
+  }
+  ul {
+    padding-left: 22px;
+    margin: 10px 0 16px;
+  }
+  li {
+    margin: 6px 0;
+  }
+  .hero-banner {
+    margin: 0 0 22px;
+    border-radius: 12px;
+    overflow: hidden;
+    border: 1px solid var(--border);
+    box-shadow: var(--shadow);
+  }
+  .hero-banner img {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+  .badge-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin: 14px 0 18px;
+  }
+  .tag {
+    font-size: 0.84rem;
+    font-weight: 600;
+    color: var(--accent);
+    background: var(--accent-soft);
+    padding: 4px 12px;
+    border-radius: 999px;
+  }
+  .cta-box {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 18px 20px;
+    margin: 20px 0 28px;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+  }
+  .cta-box p {
+    margin: 0;
+    font-size: 0.95rem;
+  }
+  .btn-link {
+    display: inline-block;
+    background: var(--accent);
+    color: #ffffff !important;
+    font-weight: 600;
+    padding: 10px 18px;
+    border-radius: 8px;
+    text-decoration: none !important;
+    box-shadow: var(--shadow);
+    white-space: nowrap;
+  }
+  .btn-link:hover {
+    opacity: 0.92;
+  }
+  .feature-figure {
+    margin: 14px 0 26px;
+    background: var(--card-bg);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 12px;
+    box-shadow: var(--shadow);
+  }
+  .feature-figure img {
+    display: block;
+    width: 100%;
+    height: auto;
+    border-radius: 6px;
+  }
+  .feature-figure figcaption {
+    margin-top: 8px;
+    font-size: 0.88rem;
+    color: var(--muted);
+    text-align: center;
+  }
+  .compare-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px;
+    margin: 14px 0 26px;
+  }
+  .compare-grid .feature-figure {
+    margin: 0;
+  }
+  footer.page-footer {
+    margin-top: 56px;
+    padding-top: 20px;
+    border-top: 1px solid var(--border);
+    font-size: 0.9rem;
+    color: var(--muted);
+  }
+  @media (max-width: 860px) {
+    .layout {
+      grid-template-columns: 1fr;
+      gap: 20px;
+      padding: 20px 16px 60px;
+    }
+    .sidebar {
+      position: static;
+    }
+    .compare-grid {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>
+</head>
+<body>
+
+<div class="layout">
+  <aside class="sidebar" aria-label="目次">
+    <p class="sidebar-title">INDEX</p>
+    <ul class="toc-list">
+      <li><a href="#about">1. AndReference とは</a></li>
+      <li><a href="#overlay">2. アプリの上に重ねる表示</a></li>
+      <li><a href="#packing">3. 無限キャンバスと自動整列</a></li>
+      <li><a href="#cutout">4. スマート切り抜き</a></li>
+      <li><a href="#tools">5. 制作を助ける便利機能</a></li>
+      <li><a href="#projects">6. プロジェクト管理と安全性</a></li>
+      <li><a href="#links">7. 関連ページ</a></li>
+    </ul>
+    <hr class="sidebar-divider">
+    <ul class="toc-list">
+      <li><a href="./index.html">&larr; トップ（リンク一覧）</a></li>
+      <li><a href="./close-test.html">クローズドテスト参加手順 &rarr;</a></li>
+      <li><a href="./privacy-policy.html">プライバシーポリシー &rarr;</a></li>
+    </ul>
+  </aside>
+
+  <main>
+    <header class="page-header">
+      <h1>AndReference 機能紹介</h1>
+      <p class="meta">描画・造形アプリの上に資料を重ねて見られる、Android 向け無限キャンバス・リファレンスボード</p>
+      <div class="badge-row">
+        <span class="tag">Android スマートフォン・タブレット対応</span>
+        <span class="tag">買い切り・広告なし</span>
+        <span class="tag">完全オフライン・端末内処理</span>
+      </div>
+    </header>
+
+    <section id="about">
+      <div class="hero-banner">
+        <img src="./images/hero_feature_1024x500.png" alt="AndReference イメージ画像">
+      </div>
+
+      <h2>1. AndReference とは</h2>
+      <p><strong>AndReference</strong> は、CLIP STUDIO PAINT や Nomad Sculpt などのイラスト・3D制作アプリを使いながら、複数の資料画像（リファレンス）を快適に見比べるための Android アプリです。</p>
+      <p>OS 標準の画面分割のように描画キャンパスを狭めることなく、<strong>制作アプリの上に小さな資料ウィンドウを浮かべたり、背景を透過して重ねたり</strong>したまま、資料の移動・拡大縮小・左右反転・明暗確認・スポイトでの色取得を行えます。</p>
+
+      <div class="cta-box">
+        <p><strong>現在クローズドテスト参加者を募集しています</strong><br>テスト参加者の方はプロモーションコードで無料でお試しいただけます。</p>
+        <a class="btn-link" href="./close-test.html">クローズドテスト参加手順を見る</a>
+      </div>
+    </section>
+
+    <section id="overlay">
+      <h2>2. 他のアプリの上に重ねて見られるオーバーレイ表示</h2>
+      <p>ホーム画面や他の制作アプリへ切り替えると、自動的にオーバーレイ表示へ移行します。作業スタイルに合わせて「小窓表示」「透過フルスクリーン（ゴーストモード）」「標準 PiP」を使い分けられます。</p>
+
+      <h3>小窓表示（Float View）</h3>
+      <p>作業画面の邪魔にならない好きな位置・サイズで資料ウィンドウを常時表示できます。小窓の中でも2本指での移動・ピンチ拡大縮小・スポイト操作が可能です。</p>
+      <figure class="feature-figure">
+        <img src="./images/overlay_window_1280x800.jpg" alt="制作アプリの右上に小窓で資料を表示している画面" loading="lazy">
+        <figcaption>制作アプリの上に小窓（Float View）で複数の資料を並べて表示</figcaption>
+      </figure>
+
+      <h3>透過フルスクリーン＆ゴーストモード（タッチ貫通）</h3>
+      <p>画像以外の背景を透明にして画面全体へ資料を配置し、<strong>ゴーストモード</strong>を ON にするとタッチやペン操作がそのまま下の制作アプリへ貫通します。資料を半透明で重ねながらのアタリ確認やデッサン比較に活用できます。</p>
+      <figure class="feature-figure">
+        <img src="./images/overlay_fullscreen_1280x800.jpg" alt="背景を透過して制作アプリの上に資料を重ね、タッチを貫通させている画面" loading="lazy">
+        <figcaption>背景を透過して資料だけを重ね、そのまま下のアプリを描画操作</figcaption>
+      </figure>
+    </section>
+
+    <section id="packing">
+      <h2>3. 無限キャンバスとワンタップ自動整列（パッキング）</h2>
+      <p>広い無限キャンバスに何枚でも資料を取り込み、自由な位置・大きさ・回転・左右反転で配置できます。バラバラに読み込んだ画像も、<strong>パッキング機能</strong>を使えば指定した比率（四角・縦長・横長・小窓の表示エリア枠）に合わせてワンタップで隙間なく綺麗に整列します。</p>
+
+      <div class="compare-grid">
+        <figure class="feature-figure">
+          <img src="./images/packing_before_1280x800.jpg" alt="パッキング前のバラバラに置かれた資料画像" loading="lazy">
+          <figcaption>整列前：サイズも位置もバラバラな資料</figcaption>
+        </figure>
+        <figure class="feature-figure">
+          <img src="./images/packing_after_1280x800.jpg" alt="ワンタップで枠内に隙間なく整列された資料画像" loading="lazy">
+          <figcaption>整列後：表示枠に合わせてワンタップで自動配置</figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <section id="cutout">
+      <h2>4. スマート切り抜き・非破壊画像編集</h2>
+      <p>余白や背景が多くて場所を取る資料は、<strong>スマート切り抜き</strong>で欲しい被写体だけを囲んで背景を透過し、余白を自動クロップしてコンパクトに残せます。クロップや消しゴム・逆消しゴムによる微調整はすべて非破壊で保存され、後からいつでも元に戻せます。</p>
+
+      <div class="compare-grid">
+        <figure class="feature-figure">
+          <img src="./images/cutout_before_1280x800.jpg" alt="切り抜き前の背景付き元画像" loading="lazy">
+          <figcaption>切り抜き前：背景や余白が広い元画像</figcaption>
+        </figure>
+        <figure class="feature-figure">
+          <img src="./images/cutout_after_1280x800.jpg" alt="スマート切り抜きで背景を透過し被写体サイズに自動クロップした画面" loading="lazy">
+          <figcaption>切り抜き後：背景を自動透過して被写体サイズに凝縮</figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <section id="tools">
+      <h2>5. 制作を助ける便利機能</h2>
+
+      <h3>拡大ルーペ付きスポイト＆カラーパレット</h3>
+      <p>表示用に縮小する前の高解像度データから正確な色を吸い取り、HEX / RGB カラーコードをワンタップでクリップボードへコピーできます。よく使う色はグループ分けしてプロジェクト専用のカラーパレットに保存できます。</p>
+      <figure class="feature-figure">
+        <img src="./images/tool_colorpicker_1280x800.jpg" alt="拡大ルーペ付きスポイトとグループ対応カラーパレット" loading="lazy">
+        <figcaption>拡大ルーペで狙ったピクセルの色を取得し、パレットへ整理</figcaption>
+      </figure>
+
+      <h3>画像の表示・非表示切り替えとグレースケール確認</h3>
+      <p>ボード上のレイアウトを崩さずに一覧から特定の資料だけを一時的に非表示にしたり、ワンタップでグレースケール表示に切り替えて資料の明暗バランス（バリュー）やシルエットを確認したりできます。</p>
+      <div class="compare-grid">
+        <figure class="feature-figure">
+          <img src="./images/tool_visibility_1280x800.jpg" alt="画像の表示・非表示を一覧から切り替えるウィンドウ" loading="lazy">
+          <figcaption>配置を保ったまま資料ごとの表示・非表示を切替</figcaption>
+        </figure>
+        <figure class="feature-figure">
+          <img src="./images/tool_grayscale_1280x800.jpg" alt="ボード全体をグレースケール表示に切り替えた画面" loading="lazy">
+          <figcaption>ワンタップで色味を落として明暗バランスを確認</figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <section id="projects">
+      <h2>6. プロジェクト単位の管理とプライバシー設計</h2>
+      <ul>
+        <li><strong>プロジェクト別の自動保存</strong>：イラストや案件ごとにリファレンスボードを分けて作成でき、配置や編集状態は自動で保存されます。キーワード検索・更新順／名前順の並び替え・複製にも対応しています。</li>
+        <li><strong>端末内完結で安心</strong>：アカウント登録やログインは不要で、広告も一切ありません。読み込んだ画像やスマート切り抜きなどの画像処理はすべてお使いの端末内でのみ行われ、外部サーバーへ画像が送信されることはありません。</li>
+      </ul>
+      <figure class="feature-figure">
+        <img src="./images/project_list_1280x800.jpg" alt="検索・並び替えに対応したプロジェクト一覧画面" loading="lazy">
+        <figcaption>作品やテーマごとにボードを分けて管理・自動保存</figcaption>
+      </figure>
+    </section>
+
+    <section id="links">
+      <h2>7. 関連ページ</h2>
+      <ul>
+        <li><a href="./index.html">トップ（ページ一覧）</a></li>
+        <li><a href="./close-test.html">AndReference クローズドテスト参加手順</a></li>
+        <li><a href="./privacy-policy.html">AndReference プライバシーポリシー</a></li>
+      </ul>
+    </section>
+
+    <footer class="page-footer">
+      <p>&copy; 2026 Hasciicode — AndReference</p>
+    </footer>
+  </main>
+</div>
+
+<script>
+  (function () {
+    var links = Array.prototype.slice.call(document.querySelectorAll('.toc-list a[href^="#"]'));
+    if (!('IntersectionObserver' in window) || links.length === 0) return;
+    var map = {};
+    links.forEach(function (a) {
+      var id = a.getAttribute('href').slice(1);
+      var el = document.getElementById(id);
+      if (el) map[id] = { link: a, el: el };
+    });
+    var observer = new IntersectionObserver(function (entries) {
+      entries.forEach(function (entry) {
+        if (entry.isIntersecting && map[entry.target.id]) {
+          links.forEach(function (l) { l.classList.remove('active'); });
+          map[entry.target.id].link.classList.add('active');
+        }
+      });
+    }, { rootMargin: '-15% 0px -75% 0px', threshold: 0 });
+    Object.keys(map).forEach(function (id) { observer.observe(map[id].el); });
+  })();
+</script>
+</body>
+</html>
