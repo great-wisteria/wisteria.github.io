@@ -1,0 +1,442 @@
+<!DOCTYPE html>
+<html lang="ja" data-bs-theme="dark">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>QRコード作成 — wisteria</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="./style.css">
+</head>
+
+<body>
+  <div class="app-layout container-fluid p-2 p-lg-3">
+    <div class="row g-3 h-100">
+      <!-- 左ペイン：メイン作業キャンバス -->
+      <div class="col-12 col-lg-8 col-xl-9 d-flex flex-column h-100-lg">
+        <div class="card gray-card flex-grow-1 d-flex flex-column overflow-hidden">
+          <div id="canvas-stage" class="canvas-stage flex-grow-1 position-relative">
+            <canvas id="editor-canvas"></canvas>
+
+            <div class="stage-overlay-top d-flex align-items-center gap-2">
+              <span id="canvas-res-badge" class="gray-tag">背景なし</span>
+              <button id="zoom-reset-btn" class="btn btn-sm btn-gray-ghost py-0 px-2" type="button"
+                title="表示倍率を100%にリセット">
+                100%
+              </button>
+            </div>
+
+            <div id="canvas-hint" class="canvas-hint">
+              右側の「レイヤー」から QRコード または 背景 を追加してください
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 右ペイン：1. プレビュー → 2. ダウンロード → 3. レイヤー → 4. プロパティ -->
+      <div class="col-12 col-lg-4 col-xl-3 d-flex flex-column gap-2 h-100-lg right-scroll">
+        <!-- 1. プレビュー -->
+        <div class="card gray-card">
+          <div class="card-header gray-header py-2 px-3 d-flex align-items-center justify-content-between">
+            <span class="fw-semibold small">プレビュー</span>
+            <span id="preview-info-tag" class="gray-tag">未作成</span>
+          </div>
+          <div class="card-body p-2 d-flex flex-column align-items-center">
+            <div class="preview-stage rounded-2 p-2 w-100 d-flex align-items-center justify-content-center">
+              <canvas id="qr-preview-canvas" width="320" height="200"></canvas>
+              <span id="preview-empty-label" class="small gray-subtext">レイヤーがありません</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- 2. ダウンロード -->
+        <div class="card gray-card">
+          <div class="card-body p-2">
+            <button id="download-main-btn" class="btn btn-gray-accent btn-sm fw-semibold w-100 py-2" type="button"
+              disabled>
+              <i class="bi bi-download me-1"></i><span id="download-main-label">画像をダウンロード (PNG)</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- 3. レイヤー -->
+        <div class="card gray-card">
+          <div class="card-header gray-header py-2 px-3 d-flex align-items-center justify-content-between gap-2">
+            <span class="fw-semibold small">レイヤー</span>
+            <div class="d-flex align-items-center gap-1">
+              <button id="layer-add-qr-btn" class="btn btn-sm btn-gray-accent py-0 px-2" type="button">
+                <i class="bi bi-plus"></i>QRコード
+              </button>
+              <button id="layer-add-bg-btn" class="btn btn-sm btn-gray-ghost py-0 px-2" type="button">
+                <i class="bi bi-image me-1"></i><span id="layer-add-bg-label">背景</span>
+              </button>
+              <input id="upload-base-input" type="file" accept="image/*" hidden>
+            </div>
+          </div>
+          <div class="card-body p-2">
+            <div id="layer-list" class="layer-list" role="listbox" aria-label="レイヤー一覧"></div>
+          </div>
+        </div>
+
+        <!-- 4. プロパティ（折りたたみ可能な「QRコード設定」「中央イラスト設定」） -->
+        <div class="card gray-card flex-grow-1 d-flex flex-column min-h-0">
+          <div class="card-header gray-header py-2 px-3 d-flex align-items-center justify-content-between">
+            <span class="fw-semibold small">プロパティ</span>
+            <span id="prop-target-badge" class="gray-tag">未選択</span>
+          </div>
+          <div class="card-body p-2 overflow-y-auto prop-scroll">
+            <div id="prop-empty-state" class="prop-empty">
+              QRコードレイヤーを選択すると設定を編集できます
+            </div>
+
+            <div id="prop-qr-form" class="prop-rows" hidden>
+              <!-- 基本項目（常にLinkに対する最小バージョンを自動適用） -->
+              <div class="prop-basic-box">
+                <div class="prop-row">
+                  <div class="d-flex justify-content-between align-items-center">
+                    <label class="prop-label" for="prop-link-input">Link</label>
+                    <span id="prop-auto-ver-label" class="gray-tag">V1 (21×21)</span>
+                  </div>
+                  <input id="prop-link-input" type="text" class="form-control form-control-sm gray-field"
+                    placeholder="https://example.com">
+                </div>
+              </div>
+
+              <!-- 折りたたみ 1：QRコード設定 -->
+              <div class="fold-section">
+                <button type="button" class="fold-header" data-fold-target="prop-fold-qr" aria-expanded="true">
+                  <i class="bi bi-chevron-up fold-chevron"></i>
+                  <span>QRコード設定</span>
+                </button>
+                <div id="prop-fold-qr" class="fold-body">
+                  <div class="prop-row">
+                    <div class="d-flex justify-content-between align-items-center">
+                      <label class="prop-label" for="prop-qr-margin-range">背景マージン</label>
+                      <span id="prop-qr-margin-val" class="slider-val">25%</span>
+                    </div>
+                    <input id="prop-qr-margin-range" type="range" class="form-range gray-range" min="0" max="100"
+                      step="1" value="25">
+                  </div>
+
+                  <div class="prop-row">
+                    <div class="d-flex justify-content-between align-items-center">
+                      <label class="prop-label" for="prop-qr-bevel-range">背景ベベル</label>
+                      <span id="prop-qr-bevel-val" class="slider-val">10%</span>
+                    </div>
+                    <input id="prop-qr-bevel-range" type="range" class="form-range gray-range" min="0" max="100"
+                      step="1" value="10">
+                  </div>
+
+                  <div class="prop-row">
+                    <div class="d-flex justify-content-between align-items-center">
+                      <label class="prop-label" for="prop-qr-frame-width-range">枠の太さ（外周カラー）</label>
+                      <span id="prop-qr-frame-width-val" class="slider-val">12px</span>
+                    </div>
+                    <div class="d-flex align-items-center gap-2">
+                      <input id="prop-qr-frame-width-range" type="range" class="form-range gray-range flex-grow-1"
+                        min="0" max="48" step="1" value="12">
+                      <input id="prop-qr-frame-color-picker" type="color" class="color-picker-btn" value="#0A95FF"
+                        title="QR外周枠のカラー">
+                      <input id="prop-qr-frame-hex-input" type="text" class="form-control form-control-sm hex-input"
+                        value="#0A95FF" maxlength="7">
+                    </div>
+                  </div>
+
+                  <div class="prop-row">
+                    <label class="prop-label" for="prop-qr-bg-color-picker">背景カラー</label>
+                    <div class="d-flex align-items-center gap-2">
+                      <input id="prop-qr-bg-color-picker" type="color" class="color-picker-btn" value="#FFFFFF">
+                      <input id="prop-qr-bg-hex-input" type="text" class="form-control form-control-sm hex-input"
+                        value="#FFFFFF" maxlength="7">
+                      <div class="form-check form-switch mb-0 small">
+                        <input id="prop-qr-bg-transparent-chk" class="form-check-input" type="checkbox">
+                        <label class="form-check-label gray-subtext" for="prop-qr-bg-transparent-chk">透過</label>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- 折りたたみ 2：中央イラスト設定 -->
+              <div class="fold-section">
+                <button type="button" class="fold-header" data-fold-target="prop-fold-center" aria-expanded="true">
+                  <i class="bi bi-chevron-up fold-chevron"></i>
+                  <span>中央イラスト設定</span>
+                </button>
+                <div id="prop-fold-center" class="fold-body">
+                  <div class="d-flex align-items-center gap-1 flex-wrap">
+                    <button id="prop-upload-btn" type="button" class="btn btn-sm btn-gray-ghost py-1 px-2">
+                      <i class="bi bi-folder2-open me-1"></i>画像を選択
+                    </button>
+                    <button id="prop-recrop-btn" type="button" class="btn btn-sm btn-gray-ghost py-1 px-2" disabled>
+                      範囲変更
+                    </button>
+                    <button id="prop-clear-img-btn" type="button" class="btn btn-sm btn-gray-ghost py-1 px-2" hidden
+                      title="イラストをクリア">
+                      <i class="bi bi-x-lg"></i>
+                    </button>
+                    <input id="prop-file-input" type="file" accept="image/*" hidden>
+                  </div>
+
+                  <div class="prop-row">
+                    <div class="d-flex justify-content-between align-items-center">
+                      <label class="prop-label" for="prop-center-margin-range">背景マージン</label>
+                      <span id="prop-center-margin-val" class="slider-val">0%</span>
+                    </div>
+                    <input id="prop-center-margin-range" type="range" class="form-range gray-range" min="0" max="100"
+                      step="1" value="0">
+                  </div>
+
+                  <div class="prop-row">
+                    <div class="d-flex justify-content-between align-items-center">
+                      <label class="prop-label" for="prop-center-bevel-range">背景ベベル</label>
+                      <span id="prop-center-bevel-val" class="slider-val">25%</span>
+                    </div>
+                    <input id="prop-center-bevel-range" type="range" class="form-range gray-range" min="0" max="100"
+                      step="1" value="25">
+                  </div>
+
+                  <div class="prop-row">
+                    <div class="d-flex justify-content-between align-items-center">
+                      <label class="prop-label" for="prop-center-frame-width-range">枠の太さ</label>
+                      <span id="prop-center-frame-width-val" class="slider-val">2px</span>
+                    </div>
+                    <div class="d-flex align-items-center gap-2">
+                      <input id="prop-center-frame-width-range" type="range" class="form-range gray-range flex-grow-1"
+                        min="0" max="24" step="1" value="2">
+                      <input id="prop-center-frame-color-picker" type="color" class="color-picker-btn" value="#111111"
+                        title="中央イラスト枠のカラー">
+                      <input id="prop-center-frame-hex-input" type="text" class="form-control form-control-sm hex-input"
+                        value="#111111" maxlength="7">
+                    </div>
+                  </div>
+
+                  <div class="prop-row">
+                    <label class="prop-label" for="prop-center-bg-color-picker">背景カラー</label>
+                    <div class="d-flex align-items-center gap-2">
+                      <input id="prop-center-bg-color-picker" type="color" class="color-picker-btn" value="#FFFFFF">
+                      <input id="prop-center-bg-hex-input" type="text" class="form-control form-control-sm hex-input"
+                        value="#FFFFFF" maxlength="7">
+                      <div class="form-check form-switch mb-0 small">
+                        <input id="prop-center-bg-transparent-chk" class="form-check-input" type="checkbox">
+                        <label class="form-check-label gray-subtext" for="prop-center-bg-transparent-chk">透過</label>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- =========================================================
+       モーダル画面 1 / 3：QRコードの作成（基本設定）
+       ========================================================= -->
+  <div id="qr-modal-1" class="qr-modal-backdrop" hidden>
+    <div class="qr-modal-dialog card gray-card" role="dialog" aria-modal="true" aria-labelledby="qr-modal-1-title">
+      <div class="card-header gray-header py-2 px-3 d-flex align-items-center justify-content-between">
+        <span id="qr-modal-1-title" class="fw-semibold">QRコードの作成</span>
+        <span class="gray-tag">1 / 2</span>
+      </div>
+      <div class="card-body p-3">
+        <div class="modal-preview-box rounded-2 p-3 mb-3 d-flex flex-column align-items-center justify-content-center">
+          <canvas id="modal1-qr-canvas" width="210" height="210"></canvas>
+          <div id="modal1-qr-info" class="small gray-subtext mt-2">V1-H (21×21)</div>
+        </div>
+
+        <div class="modal-rows">
+          <div class="modal-form-row">
+            <label class="modal-row-label" for="modal-link-input">Link</label>
+            <input id="modal-link-input" type="text" class="form-control form-control-sm gray-field" value=""
+              placeholder="https://example.com">
+          </div>
+        </div>
+
+        <div class="d-flex justify-content-end gap-2 mt-3 pt-2 border-top border-gray-line">
+          <button id="modal1-back-btn" type="button" class="btn btn-sm btn-gray-ghost px-4">戻る</button>
+          <button id="modal1-next-btn" type="button" class="btn btn-sm btn-gray-accent px-4">次へ</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- =========================================================
+       モーダル画面 2 / 3：QRコードの作成（折りたたみ式 QRコード設定・中央イラスト設定）
+       ========================================================= -->
+  <div id="qr-modal-2" class="qr-modal-backdrop" hidden>
+    <div class="qr-modal-dialog card gray-card" role="dialog" aria-modal="true" aria-labelledby="qr-modal-2-title">
+      <div class="card-header gray-header py-2 px-3 d-flex align-items-center justify-content-between">
+        <span id="qr-modal-2-title" class="fw-semibold">QRコードの作成</span>
+        <span class="gray-tag">2 / 2</span>
+      </div>
+      <div class="card-body p-3">
+        <div class="modal-preview-box rounded-2 p-3 mb-3 d-flex flex-column align-items-center justify-content-center">
+          <canvas id="modal2-qr-canvas" width="210" height="210"></canvas>
+          <div id="modal2-qr-info" class="small gray-subtext mt-2">V1-H (21×21)</div>
+        </div>
+
+        <div class="d-flex flex-column gap-2">
+          <!-- 折りたたみ 1：QRコード設定 -->
+          <div class="fold-section">
+            <button type="button" class="fold-header" data-fold-target="modal-fold-qr" aria-expanded="true">
+              <i class="bi bi-chevron-up fold-chevron"></i>
+              <span>QRコード設定</span>
+            </button>
+            <div id="modal-fold-qr" class="fold-body">
+              <div class="modal-form-row">
+                <label class="modal-row-label" for="modal-qr-margin-range">背景マージン</label>
+                <div class="slider-control-wrap">
+                  <input id="modal-qr-margin-range" type="range" class="form-range gray-range" min="0" max="100"
+                    step="1" value="25">
+                  <span id="modal-qr-margin-val" class="slider-val">25%</span>
+                </div>
+              </div>
+
+              <div class="modal-form-row">
+                <label class="modal-row-label" for="modal-qr-bevel-range">背景ベベル</label>
+                <div class="slider-control-wrap">
+                  <input id="modal-qr-bevel-range" type="range" class="form-range gray-range" min="0" max="100" step="1"
+                    value="10">
+                  <span id="modal-qr-bevel-val" class="slider-val">10%</span>
+                </div>
+              </div>
+
+              <div class="modal-form-row">
+                <label class="modal-row-label" for="modal-qr-frame-width-range">枠の太さ</label>
+                <div class="d-flex align-items-center gap-2">
+                  <input id="modal-qr-frame-width-range" type="range" class="form-range gray-range flex-grow-1" min="0"
+                    max="48" step="1" value="12">
+                  <span id="modal-qr-frame-width-val" class="slider-val">12px</span>
+                  <input id="modal-qr-frame-color-picker" type="color" class="color-picker-btn" value="#0A95FF"
+                    title="QR外周枠カラー">
+                </div>
+              </div>
+
+              <div class="modal-form-row">
+                <label class="modal-row-label" for="modal-qr-bg-color-picker">背景カラー</label>
+                <div class="d-flex align-items-center gap-2">
+                  <input id="modal-qr-bg-color-picker" type="color" class="color-picker-btn" value="#FFFFFF">
+                  <input id="modal-qr-bg-hex-input" type="text" class="form-control form-control-sm hex-input"
+                    value="#FFFFFF" maxlength="7">
+                  <div class="form-check form-switch mb-0 small">
+                    <input id="modal-qr-bg-transparent-chk" class="form-check-input" type="checkbox">
+                    <label class="form-check-label gray-subtext" for="modal-qr-bg-transparent-chk">透過</label>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- 折りたたみ 2：中央イラスト設定 -->
+          <div class="fold-section">
+            <button type="button" class="fold-header" data-fold-target="modal-fold-center" aria-expanded="true">
+              <i class="bi bi-chevron-up fold-chevron"></i>
+              <span>中央イラスト設定</span>
+            </button>
+            <div id="modal-fold-center" class="fold-body">
+              <div class="d-flex align-items-center gap-2 flex-wrap">
+                <button id="modal-upload-btn" type="button" class="btn btn-sm btn-gray-ghost">
+                  <i class="bi bi-folder2-open me-1"></i>画像を選択
+                </button>
+                <button id="modal-recrop-btn" type="button" class="btn btn-sm btn-gray-ghost" disabled>
+                  範囲変更
+                </button>
+                <button id="modal-clear-img-btn" type="button" class="btn btn-sm btn-gray-ghost" hidden title="クリア">
+                  <i class="bi bi-x-lg"></i>
+                </button>
+                <span id="modal-img-status" class="small gray-subtext">未選択</span>
+                <input id="modal-file-input" type="file" accept="image/*" hidden>
+              </div>
+
+              <div class="modal-form-row">
+                <label class="modal-row-label" for="modal-center-margin-range">背景マージン</label>
+                <div class="slider-control-wrap">
+                  <input id="modal-center-margin-range" type="range" class="form-range gray-range" min="0" max="100"
+                    step="1" value="0">
+                  <span id="modal-center-margin-val" class="slider-val">0%</span>
+                </div>
+              </div>
+
+              <div class="modal-form-row">
+                <label class="modal-row-label" for="modal-center-bevel-range">背景ベベル</label>
+                <div class="slider-control-wrap">
+                  <input id="modal-center-bevel-range" type="range" class="form-range gray-range" min="0" max="100"
+                    step="1" value="25">
+                  <span id="modal-center-bevel-val" class="slider-val">25%</span>
+                </div>
+              </div>
+
+              <div class="modal-form-row">
+                <label class="modal-row-label" for="modal-center-frame-width-range">枠の太さ</label>
+                <div class="d-flex align-items-center gap-2">
+                  <input id="modal-center-frame-width-range" type="range" class="form-range gray-range flex-grow-1"
+                    min="0" max="24" step="1" value="2">
+                  <span id="modal-center-frame-width-val" class="slider-val">2px</span>
+                  <input id="modal-center-frame-color-picker" type="color" class="color-picker-btn" value="#111111"
+                    title="中央イラスト枠カラー">
+                </div>
+              </div>
+
+              <div class="modal-form-row">
+                <label class="modal-row-label" for="modal-center-bg-color-picker">背景カラー</label>
+                <div class="d-flex align-items-center gap-2">
+                  <input id="modal-center-bg-color-picker" type="color" class="color-picker-btn" value="#FFFFFF">
+                  <input id="modal-center-bg-hex-input" type="text" class="form-control form-control-sm hex-input"
+                    value="#FFFFFF" maxlength="7">
+                  <div class="form-check form-switch mb-0 small">
+                    <input id="modal-center-bg-transparent-chk" class="form-check-input" type="checkbox">
+                    <label class="form-check-label gray-subtext" for="modal-center-bg-transparent-chk">透過</label>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="d-flex justify-content-end gap-2 mt-3 pt-2 border-top border-gray-line">
+          <button id="modal2-back-btn" type="button" class="btn btn-sm btn-gray-ghost px-4">戻る</button>
+          <button id="modal2-create-btn" type="button" class="btn btn-sm btn-gray-accent px-4">作成</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- =========================================================
+       モーダル画面 3 / 3：中央イラストの範囲指定（非破壊）
+       ========================================================= -->
+  <div id="qr-modal-3" class="qr-modal-backdrop" hidden>
+    <div class="qr-modal-dialog card gray-card" role="dialog" aria-modal="true" aria-labelledby="qr-modal-3-title">
+      <div class="card-header gray-header py-2 px-3 d-flex align-items-center justify-content-between">
+        <span id="qr-modal-3-title" class="fw-semibold">中央イラストの範囲指定</span>
+        <span id="cropper-size-badge" class="gray-tag">125×125 px</span>
+      </div>
+      <div class="card-body p-3">
+        <div class="small gray-subtext text-center mb-2">
+          ドラッグで移動・ホイールまたはスライダーで拡大縮小してください（非破壊保持）
+        </div>
+        <div class="cropper-stage rounded-2 overflow-hidden mx-auto mb-3">
+          <canvas id="cropper-canvas" width="340" height="340"></canvas>
+        </div>
+        <div class="d-flex align-items-center gap-2 px-2 mb-3">
+          <i class="bi bi-zoom-out gray-subtext"></i>
+          <input id="cropper-zoom-range" type="range" class="form-range gray-range flex-grow-1" min="0.5" max="5"
+            step="0.02" value="1">
+          <i class="bi bi-zoom-in gray-subtext"></i>
+        </div>
+        <div class="d-flex justify-content-end gap-2 pt-2 border-top border-gray-line">
+          <button id="cropper-cancel-btn" type="button" class="btn btn-sm btn-gray-ghost px-4">戻る</button>
+          <button id="cropper-apply-btn" type="button" class="btn btn-sm btn-gray-accent px-4">決定</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="./qr-engine.js"></script>
+  <script src="./app.js"></script>
+</body>
+
+</html>
